@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Week {
+  id            String         @id
+  title         String
+  startDate     String
+  endDate       String
+  createdAt     String
+  weeklyReviews WeeklyReview[]
+  goals         Goal[]
+  timeBlocks    TimeBlock[]
+  tasks         Task[]
+  habitLogs     HabitLog[]
+  workoutLogs   WorkoutSession[]
+  studySessions StudySession[]
+}
+
+model WeeklyReview {
+  id             String @id
+  weekId         String
+  worked         String
+  didNotWork     String
+  improve        String
+  keep           String
+  createdAt      String
+  week           Week   @relation(fields: [weekId], references: [id], onDelete: Cascade)
+}
+
+model Goal {
+  id          String  @id
+  weekId      String?
+  title       String
+  description String
+  category    String
+  horizon     String
+  progress    Int
+  dueDate     String?
+  createdAt   String
+  week        Week?   @relation(fields: [weekId], references: [id], onDelete: SetNull)
+}
+
+model TimeBlock {
+  id          String @id
+  weekId      String
+  title       String
+  description String
+  date        String
+  startTime   String
+  endTime     String
+  category    String
+  createdAt   String
+  week        Week   @relation(fields: [weekId], references: [id], onDelete: Cascade)
+}
+
+model Task {
+  id          String  @id
+  weekId      String
+  title       String
+  description String
+  priority    String
+  status      String
+  dueDate     String?
+  createdAt   String
+  week        Week    @relation(fields: [weekId], references: [id], onDelete: Cascade)
+}
+
+model StudyArea {
+  id        String   @id
+  name      String
+  createdAt String
+  courses   Course[]
+}
+
+model Course {
+  id        String        @id
+  areaId    String
+  title     String
+  createdAt String
+  area      StudyArea     @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  modules   StudyModule[]
+}
+
+model StudyModule {
+  id        String   @id
+  courseId  String
+  title     String
+  createdAt String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons   Lesson[]
+}
+
+model Lesson {
+  id            String         @id
+  moduleId      String
+  title         String
+  completed     Boolean        @default(false)
+  notes         String
+  createdAt     String
+  module        StudyModule    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  studySessions StudySession[]
+}
+
+model StudySession {
+  id        String  @id
+  weekId    String
+  lessonId  String?
+  date      String
+  hours     Float
+  completed Boolean @default(false)
+  notes     String
+  createdAt String
+  week      Week    @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  lesson    Lesson? @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+}
+
+model Note {
+  id        String @id
+  title     String
+  content   String
+  tags      String
+  category  String
+  createdAt String
+  updatedAt String
+}
+
+model Habit {
+  id          String     @id
+  title       String
+  description String
+  active      Boolean    @default(true)
+  createdAt   String
+  logs        HabitLog[]
+}
+
+model HabitLog {
+  id        String @id
+  weekId    String
+  habitId   String
+  date      String
+  completed Boolean
+  createdAt String
+  week      Week   @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  habit     Habit  @relation(fields: [habitId], references: [id], onDelete: Cascade)
+}
+
+model Workout {
+  id          String           @id
+  title       String
+  description String
+  createdAt   String
+  exercises   Exercise[]
+  sessions    WorkoutSession[]
+}
+
+model Exercise {
+  id          String        @id
+  workoutId   String
+  title       String
+  sets        Int
+  reps        Int
+  load        Float
+  observation String
+  createdAt   String
+  workout     Workout       @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  logs        ExerciseLog[]
+}
+
+model WorkoutSession {
+  id        String        @id
+  weekId    String
+  workoutId String
+  date      String
+  notes     String
+  createdAt String
+  week      Week          @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  workout   Workout       @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  logs      ExerciseLog[]
+}
+
+model ExerciseLog {
+  id        String         @id
+  sessionId String
+  exerciseId String
+  sets      Int
+  reps      Int
+  load      Float
+  notes     String
+  createdAt String
+  session   WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise  Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+}
